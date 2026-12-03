@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate your date 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--milk:#ffe3ec; --cherry:#e0325f; --lilac:#c9b8ff; --butter:#ffe98a; --mint:#bdf0d6; --ink:#2b1220; --gold:#ffb400}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; background:var(--milk); color:var(--ink);
+    font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif; line-height:1.45;
+    background-image:radial-gradient(var(--lilac) 2px, transparent 2.5px); background-size:34px 34px;
+    overflow-x:hidden;
+  }
+  main{max-width:480px; margin:0 auto; padding:24px 16px 48px}
+  .top{display:flex; align-items:center; gap:10px; min-height:44px}
+  .back{width:44px; height:44px; padding:0; font-size:20px; background:#fff; box-shadow:3px 3px 0 var(--ink)}
+  .dots{display:flex; gap:6px; flex:1; justify-content:center; margin-right:44px}
+  .dots i{width:34px; height:8px; border-radius:9px; background:#fff; border:2px solid var(--ink)}
+  .dots i.on{background:var(--cherry)}
+
+  .sheet{background:#fff; border:3px solid var(--ink); border-radius:28px; box-shadow:6px 6px 0 var(--ink); padding:24px 20px; margin-top:18px}
+  .step{display:none; animation:in .35s ease}
+  .step.on{display:block}
+  @keyframes in{from{opacity:0; transform:translateY(10px)}}
+  h1,h2{margin:0 0 6px; line-height:1.15; font-weight:600}
+  h1{font-size:30px} h2{font-size:25px}
+  .sub{margin:0 0 18px; opacity:.75}
+  .hand{font-family:"Caveat","Comic Sans MS",cursive; font-size:24px; font-weight:700}
+
+  .driver{text-align:center}
+  .avatar{width:96px; height:96px; margin:0 auto 10px; border-radius:50%; background:var(--butter); border:3px solid var(--ink); display:grid; place-items:center; font-size:50px}
+  .stars{display:flex; justify-content:center; gap:4px; margin:18px 0 6px}
+  .star{background:none; border:0; box-shadow:none; padding:0 2px; font-size:48px; line-height:1; color:#e6d3dc; cursor:pointer; transition:transform .12s, color .12s}
+  .star.on{color:var(--gold); -webkit-text-stroke:2px var(--ink)}
+  .star:hover{transform:scale(1.15)}
+  .star:active{transform:scale(.9); box-shadow:none}
+  .word{min-height:34px; text-align:center; font-size:22px; font-weight:600; color:var(--cherry)}
+
+  .tips{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px}
+  .tip{padding:14px 8px; border-radius:20px; background:#fff; font-size:15px; font-weight:500; box-shadow:2px 2px 0 var(--ink)}
+  .tip b{display:block; font-size:30px; font-weight:400}
+  .tip[aria-pressed="true"]{background:var(--lilac); transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+  textarea{width:100%; min-height:90px; resize:vertical; font:inherit; padding:12px 14px; border:3px solid var(--ink); border-radius:18px; background:#fff7fa}
+  textarea:focus-visible{outline:4px solid var(--lilac); outline-offset:2px}
+
+  button{font:inherit; color:var(--ink); cursor:pointer; border:3px solid var(--ink); border-radius:99px; box-shadow:4px 4px 0 var(--ink); transition:transform .1s, box-shadow .1s}
+  button:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  button:focus-visible{outline:4px solid var(--lilac); outline-offset:3px}
+  .go{width:100%; margin-top:22px; padding:15px; font-size:20px; font-weight:600; background:var(--ink); color:#fff}
+  .go:disabled{opacity:.35; cursor:not-allowed}
+
+  .ask{text-align:center}
+  .ask .big{font-size:60px}
+  .ask h2{font-size:30px; color:var(--cherry)}
+  .btns{position:relative; height:130px; margin-top:8px}
+  #yes{position:absolute; left:50%; top:0; background:var(--cherry); color:#fff; font-size:20px; font-weight:600; padding:13px 28px; transform:translateX(-50%) scale(var(--s,1)); transform-origin:top center; white-space:nowrap}
+  #yes:active{transform:translateX(-50%) scale(var(--s,1)) translate(3px,3px)}
+  #no{position:absolute; left:50%; top:70px; background:#fff; font-size:18px; font-weight:500; padding:10px 24px; transform:translateX(-50%)}
+  .hint{min-height:30px; margin:8px 0 0; text-align:center}
+
+  .receipt{background:#fffdf6; border:3px dashed var(--ink); border-radius:12px; padding:16px; margin:14px 0; font-size:15px}
+  .receipt .row{display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:2px dotted #d9c9a8}
+  .receipt .row:last-child{border:0; font-weight:600; font-size:17px; padding-top:10px}
+  .receipt .row span:last-child{text-align:right}
+  .receipt .big-star{color:var(--gold); -webkit-text-stroke:1px var(--ink); letter-spacing:2px}
+  .two{display:grid; gap:10px; margin-top:6px}
+  .two button{padding:13px; font-size:17px; font-weight:600; background:#fff}
+  #copied{text-align:center; min-height:26px; margin:8px 0 0}
+  .confetti{position:fixed; top:-20px; z-index:5; pointer-events:none; animation:fall 2.4s ease-in forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+  .front{text-align:center; padding:28px 0 10px; animation:in .5s ease}
+  .bunting{display:flex; justify-content:center; gap:6px; margin-bottom:18px}
+  .bunting i{width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; border-top:44px solid var(--c); animation:sway 2.6s ease-in-out infinite; transform-origin:top center}
+  .bunting i:nth-child(even){animation-delay:-1.3s}
+  @keyframes sway{50%{transform:rotate(7deg)}}
+  .front h1{font-size:clamp(46px,14vw,72px); line-height:1.05; margin:0 0 14px; font-weight:600;
+    background:linear-gradient(90deg,#e0325f,#ff9a3c,#f2c200,#2fbf71,#3b9cff,#9b6bff); -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-text-stroke:0; filter:drop-shadow(3px 3px 0 var(--ink))}
+  .front .passed{background:#fff; border:3px solid var(--ink); border-radius:26px; box-shadow:6px 6px 0 var(--ink); padding:22px 20px; margin:0 auto 26px; max-width:380px}
+  .front .passed p{margin:0; font-size:23px; font-weight:600; line-height:1.3}
+  .front .passed .hand{display:block; margin-top:8px; color:var(--cherry); font-size:30px}
+  .front .go{max-width:380px; background:var(--cherry)}
+  .trophy{font-size:70px; display:inline-block; animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-5deg)}}
+  @media (prefers-reduced-motion:reduce){.bunting i,.trophy{animation:none} .step,.confetti{animation:none} .confetti{display:none} .star{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="front" id="front">
+    <div class="bunting" aria-hidden="true">
+      <i style="--c:#e0325f"></i><i style="--c:#ff9a3c"></i><i style="--c:#f2c200"></i><i style="--c:#2fbf71"></i><i style="--c:#3b9cff"></i><i style="--c:#9b6bff"></i><i style="--c:#ff7eb6"></i>
+    </div>
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h1>Hello Ritz!!!</h1>
+    <div class="passed">
+      <p>You passed with flying colours<span class="hand">now onto the real question 👀</span></p>
+    </div>
+    <button class="go" id="start">Bring it on 💌</button>
+  </div>
+
+  <div id="flow" hidden>
+  <div class="top">
+    <button class="back" id="back" aria-label="Go back" hidden>←</button>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="sheet">
+    <!-- 1: stars -->
+    <section class="step on" id="s1">
+      <div class="driver">
+        <div class="avatar" aria-hidden="true">😎</div>
+        <h1 id="title">How was your date?</h1>
+        <p class="sub">Your date with <b id="me">me</b> has ended. Rate it honestly. (Be nice. 🥺)</p>
+      </div>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Star rating"></div>
+      <div class="word" id="word" aria-live="polite"></div>
+      <button class="go" id="n1" disabled>Next</button>
+    </section>
+
+    <!-- 2: tip + comment -->
+    <section class="step" id="s2">
+      <h2>Add a tip?</h2>
+      <p class="sub">100% goes to the driver. Cash not accepted.</p>
+      <div class="tips" id="tips"></div>
+      <label for="note" style="font-weight:600">Anything else?</label>
+      <textarea id="note" placeholder="Leave a comment… (the more embarrassing, the better)"></textarea>
+      <button class="go" id="n2">Next</button>
+    </section>
+
+    <!-- 3: next date -->
+    <section class="step ask" id="s3">
+      <div class="big" aria-hidden="true">🥺👉👈</div>
+      <h2>Will you go on a next date with me?</h2>
+      <div class="btns">
+        <button id="yes">Yes! 💖</button>
+        <button id="no">No</button>
+      </div>
+      <p class="hint hand" id="hint" aria-live="polite"></p>
+    </section>
+
+    <!-- 4: receipt -->
+    <section class="step" id="s4">
+      <h2>It’s a date! 🎀</h2>
+      <p class="sub">Here’s your receipt.No Running Away now or asking mom for help 😉.</p>
+      <div class="receipt" id="receipt"></div>
+      <div class="two">
+        <button id="copy">Copy my answers 📋</button>
+        <button id="sms" hidden>Text it to me 💬</button>
+      </div>
+      <div class="hand" id="copied" aria-live="polite"></div>
+    </section>
+  </div>
+  </div>
+</main>
+
+<script>
+  /* ✏️ Edit these, then send it over! */
+  const HER_NAME = "Ritz";   // e.g. "Mia" (or open the file with ?name=Mia)
+  const MY_NAME  = "";   // e.g. "Alex"
+  const MY_PHONE = "";   // optional, e.g. "+60123456789" adds a "Text it to me" button
+
+  const $ = id => document.getElementById(id);
+  const name = new URLSearchParams(location.search).get("name") || HER_NAME;
+  if (name) $("title").textContent = "How was your date, " + name + "?";
+  if (MY_NAME) $("me").textContent = MY_NAME;
+  const who = MY_NAME || "me";
+
+  const WORDS = ["", "Ouch 💔", "Could be better 😬", "Pretty good 🙂", "Great date! 😊", "Perfect 5-star date! 🤩"];
+  const TIPS = [["🤗","A hug"],["🍰","Dessert on me"],["🎬","Movie night"],["📍","You pick next"]];
+  const S = {stars:0, tip:null};
+  let step = 1;
+
+  /* front page */
+  $("start").onclick = () => { $("front").hidden = true; $("flow").hidden = false; window.scrollTo({top:0}); };
+  setTimeout(confetti, 400);
+
+  /* stars */
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement("button");
+    b.className = "star"; b.textContent = "★"; b.setAttribute("role","radio");
+    b.setAttribute("aria-label", i + (i === 1 ? " star" : " stars")); b.setAttribute("aria-checked","false");
+    b.onclick = () => rate(i);
+    $("stars").appendChild(b);
+  }
+  function rate(n) {
+    S.stars = n;
+    [...$("stars").children].forEach((b, i) => { b.classList.toggle("on", i < n); b.setAttribute("aria-checked", i === n - 1); });
+    $("word").textContent = WORDS[n]; $("n1").disabled = false;
+  }
+
+  /* tips */
+  TIPS.forEach(([e, t]) => {
+    const b = document.createElement("button"); b.className = "tip"; b.setAttribute("aria-pressed","false");
+    b.innerHTML = "<b>" + e + "</b>" + t;
+    b.onclick = () => { S.tip = S.tip === t ? null : t; [...$("tips").children].forEach(x => x.setAttribute("aria-pressed", x === b && S.tip === t)); };
+    $("tips").appendChild(b);
+  });
+
+  /* navigation */
+  function show(n) {
+    step = n;
+    document.querySelectorAll(".step").forEach((s, i) => s.classList.toggle("on", i + 1 === n));
+    [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < Math.min(n, 3)));
+    $("back").hidden = n === 1 || n === 4;
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  show(1);
+  $("back").onclick = () => show(step - 1);
+  $("n1").onclick = () => show(2);
+  $("n2").onclick = () => show(3);
+
+  /* the shy "No" button */
+  const yes = $("yes"), no = $("no");
+  const lines = [
+    "Oops Ritz, that button is broken 🙈",
+    "Are you sure? Think of the desserts we could be having.",
+    "It keeps running away, huh?",
+    "Okay now it’s just rude 😤",
+    "The “Yes” button is getting bigger…",
+    "Fine, I’ll wait. 🥺"
+  ];
+  let tries = 0;
+  function dodge(e) {
+    if (e) e.preventDefault();
+    tries++;
+    const w = no.parentElement.getBoundingClientRect().width;
+    const x = (Math.random() - .5) * Math.min(w - 120, 260);
+    const y = (Math.random() - .3) * 60;
+    no.style.transform = "translate(calc(-50% + " + x + "px), " + y + "px) rotate(" + (Math.random() * 20 - 10) + "deg)";
+    yes.style.setProperty("--s", Math.min(1 + tries * 0.1, 1.6));
+    $("hint").textContent = lines[Math.min(tries - 1, lines.length - 1)];
+  }
+  no.addEventListener("mouseenter", dodge);
+  no.addEventListener("touchstart", dodge, {passive:false});
+  no.addEventListener("click", dodge);
+
+  /* yes! */
+  yes.addEventListener("click", () => { buildReceipt(); show(4); confetti(); });
+
+  /* receipt + share text */
+  const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+  function summary() {
+    return ["💌 My date rating for " + who,
+      "Rating: " + stars(S.stars) + " (" + WORDS[S.stars].replace(/ \S+$/, "") + ")",
+      "Tip: " + (S.tip || "none (rude)"),
+      "Comment: " + ($("note").value.trim() || "—"),
+      "Next date: YES 💖"].join("\n");
+  }
+  function buildReceipt() {
+    const note = $("note").value.trim();
+    const rows = [
+      ["Trip with", who],
+      ["Rating", "<span class='big-star'>" + stars(S.stars) + "</span>"],
+      ["Tip", S.tip || "none"],
+      ["Comment", note ? note.slice(0, 80) + (note.length > 80 ? "…" : "") : "—"],
+      ["Next date", "YES 💖"]
+    ];
+    $("receipt").innerHTML = "";
+    rows.forEach(([a, b]) => {
+      const d = document.createElement("div"); d.className = "row";
+      const l = document.createElement("span"); l.textContent = a;
+      const r = document.createElement("span");
+      if (a === "Rating") r.innerHTML = b; else r.textContent = b;
+      d.append(l, r); $("receipt").appendChild(d);
+    });
+    if (MY_PHONE) { $("sms").hidden = false; $("sms").onclick = () => { location.href = "sms:" + MY_PHONE + "?&body=" + encodeURIComponent(summary()); }; }
+  }
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(summary()); $("copied").textContent = "Copied! Paste it in our chat 💕"; }
+    catch (e) { $("copied").textContent = "Couldn’t copy. Screenshot this instead 📸"; }
+  };
+  function confetti() {
+    const bits = ["💖","🎉","✨","🌸","💕","🍓"];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("span"); c.className = "confetti"; c.textContent = bits[i % bits.length];
+      c.style.left = Math.random() * 100 + "vw"; c.style.fontSize = 18 + Math.random() * 20 + "px"; c.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3500);
+    }
+  }
+</script>
+</body>
+</html>
